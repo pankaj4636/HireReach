@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { extractResumeText, heuristicName, heuristicSkills, MAX_RESUME_BYTES, RESUME_TYPES } from "@/lib/files";
 import { parseResumeWithAI } from "@/lib/ai/resume";
 import { logActivity } from "@/lib/activity";
+import { putResumeFile } from "@/lib/storage";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -28,8 +29,9 @@ export const POST = authed(async ({ req, user }) => {
   if (text.length < 50 && file.type !== "application/pdf") throw new HttpError(400, "Couldn't read text from this file");
 
   const hasPrimary = (await db.resume.count({ where: { userId: user.id, isPrimary: true } })) > 0;
+  const stored = await putResumeFile(user.id, buf, file.type);
   const resume = await db.resume.create({
-    data: { userId: user.id, fileName: file.name.replace(/[^\w.\- ]/g, "_"), mimeType: file.type, size: file.size, data: buf, text, isPrimary: !hasPrimary },
+    data: { userId: user.id, fileName: file.name.replace(/[^\w.\- ]/g, "_"), mimeType: file.type, size: file.size, ...stored, text, isPrimary: !hasPrimary },
   });
 
   // Build / refresh the candidate profile

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { authed, parseBody } from "@/lib/api";
 import { encrypt } from "@/lib/crypto";
+import { deleteResumeFiles } from "@/lib/storage";
 
 const Body = z.object({
   name: z.string().trim().min(1).max(100).optional(),
@@ -34,6 +35,8 @@ export const PATCH = authed(async ({ req, user }) => {
 
 export const DELETE = authed(async ({ user }) => {
   // full account + data deletion (cascades)
+  const files = await db.resume.findMany({ where: { userId: user.id }, select: { storageKey: true } });
   await db.user.delete({ where: { id: user.id } });
+  await deleteResumeFiles(files);
   return { ok: true };
 });

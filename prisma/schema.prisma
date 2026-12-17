@@ -89,7 +89,8 @@ model Resume {
   fileName  String
   mimeType  String
   size      Int
-  data      Bytes
+  data       Bytes? /// file bytes when STORAGE_DRIVER=db
+  storageKey String? /// object key when STORAGE_DRIVER=s3
   text      String
   isPrimary Boolean  @default(false)
   createdAt DateTime @default(now())

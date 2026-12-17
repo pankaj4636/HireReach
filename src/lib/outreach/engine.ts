@@ -10,6 +10,7 @@ import { addDoNotContact, duplicateOutreachReason, isDoNotContact, sentInLast24h
 import { mailerConfigured } from "../mailer";
 import { addBusinessAwareDays, dayKey, planSlots, type Window } from "./schedule";
 import { log } from "../log";
+import { resumeAttachment } from "../storage";
 
 function windowOf(c: Campaign, user: Pick<User, "timezone">): Window {
   return { start: c.sendWindowStart, end: c.sendWindowEnd, skipWeekends: c.skipWeekends, timezone: user.timezone || "UTC" };
@@ -210,7 +211,7 @@ export async function sendMessageNow(userId: string, messageId: string): Promise
   let attachment: { filename: string; mimeType: string; data: Buffer } | null = null;
   if (msg.attachResume && msg.resumeId) {
     const r = await db.resume.findFirst({ where: { id: msg.resumeId, userId } });
-    if (r) attachment = { filename: r.fileName, mimeType: r.mimeType, data: Buffer.from(r.data) };
+    if (r) attachment = await resumeAttachment(r);
   }
 
   // threading for follow-ups / replies

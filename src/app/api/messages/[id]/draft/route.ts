@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { authed, HttpError, notFound } from "@/lib/api";
 import { createGmailDraft } from "@/lib/google";
+import { resumeAttachment } from "@/lib/storage";
 
 /** Save this email into the user's Gmail Drafts folder. */
 export const POST = authed<{ id: string }>(async ({ user, params }) => {
@@ -11,7 +12,7 @@ export const POST = authed<{ id: string }>(async ({ user, params }) => {
   let attachment = null;
   if (m.attachResume && m.resumeId) {
     const r = await db.resume.findFirst({ where: { id: m.resumeId, userId: user.id } });
-    if (r) attachment = { filename: r.fileName, mimeType: r.mimeType, data: Buffer.from(r.data) };
+    if (r) attachment = await resumeAttachment(r);
   }
   const id = await createGmailDraft(user.id, { to, fromName: user.name, subject: m.subject, text: m.bodyText, attachment }, m.thread?.gmailThreadId);
   return { gmailDraftId: id };
