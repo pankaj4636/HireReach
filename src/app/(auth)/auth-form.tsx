@@ -62,7 +62,7 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "signup"; go
         <Field label="Email">
           <Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" />
         </Field>
-        <Field label="Password" hint={mode === "signup" ? "At least 8 characters" : undefined}>
+        <Field label="Password" hint={mode === "signup" ? "At least 8 characters" : <Link href="/forgot-password" className="hover:underline">Forgot password?</Link>}>
           <Input
             required
             type="password"

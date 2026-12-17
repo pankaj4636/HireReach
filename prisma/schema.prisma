@@ -20,10 +20,12 @@ model User {
   dailySendLimit  Int       @default(40)
   hunterApiKeyEnc String?
   onboardedAt     DateTime?
+  emailVerifiedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   sessions      Session[]
+  tokens        AuthToken[]
   apiKeys       ApiKey[]
   gmail         GmailAccount?
   resumes       Resume[]
@@ -450,4 +452,18 @@ model RateLimit {
 
   @@id([key, windowStart])
   @@index([windowStart])
+}
+
+/// One-time tokens for email verification and password reset (stored hashed).
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // verify_email | reset_password
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, kind])
 }

@@ -24,8 +24,8 @@ export async function GET(req: Request) {
       (await db.user.findUnique({ where: { googleId: p.sub } })) ??
       (await db.user.upsert({
         where: { email },
-        create: { email, name: p.name, image: p.picture, googleId: p.sub },
-        update: { googleId: p.sub, image: p.picture ?? undefined },
+        create: { email, name: p.name, image: p.picture, googleId: p.sub, emailVerifiedAt: new Date() },
+        update: { googleId: p.sub, image: p.picture ?? undefined, emailVerifiedAt: new Date() },
       }));
     await createSession(user.id);
     return NextResponse.redirect(`${env.appUrl}/dashboard`);

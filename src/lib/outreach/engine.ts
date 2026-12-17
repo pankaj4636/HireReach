@@ -7,6 +7,7 @@ import { generateEmail, type EmailType, type Tone } from "../ai/email";
 import { classifyReply } from "../ai/inbox";
 import { addressOf, gmailClientFor, header, plainBody, sendGmail, stripQuoted } from "../google";
 import { addDoNotContact, duplicateOutreachReason, isDoNotContact, sentInLast24h } from "./compliance";
+import { mailerConfigured } from "../mailer";
 import { addBusinessAwareDays, dayKey, planSlots, type Window } from "./schedule";
 
 function windowOf(c: Campaign, user: Pick<User, "timezone">): Window {
@@ -96,6 +97,8 @@ export async function launchCampaign(userId: string, campaignId: string) {
   const approved = await db.emailMessage.count({ where: { campaignId, status: "APPROVED" } });
   if (approved === 0) throw new HttpError(400, "Approve at least one email before launching.");
 
+  const owner = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { emailVerifiedAt: true } });
+  if (!owner.emailVerifiedAt && mailerConfigured()) throw new HttpError(403, "Confirm your email address before launching a campaign (check your inbox, or resend from the dashboard).");
   await db.campaign.update({ where: { id: campaignId }, data: { status: "ACTIVE", launchedAt: campaign.launchedAt ?? new Date() } });
   const scheduled = await scheduleApproved(userId, campaignId);
   await logActivity(userId, "campaign.launched", `Launched campaign "${campaign.name}" with ${scheduled} emails scheduled`);

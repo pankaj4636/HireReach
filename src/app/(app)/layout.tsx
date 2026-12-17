@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AppShell } from "@/components/shell";
+import { mailerConfigured } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     db.gmailAccount.findUnique({ where: { userId: user.id }, select: { status: true } }),
   ]);
   return (
-    <AppShell user={{ name: user.name, email: user.email, image: user.image }} unread={unread} gmailConnected={gmail?.status === "connected"}>
+    <AppShell user={{ name: user.name, email: user.email, image: user.image }} unread={unread} gmailConnected={gmail?.status === "connected"} emailVerified={Boolean(user.emailVerifiedAt) || !mailerConfigured()}>
       {children}
     </AppShell>
   );

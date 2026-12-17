@@ -50,11 +50,13 @@ export function AppShell({
   user,
   unread,
   gmailConnected,
+  emailVerified,
   children,
 }: {
   user: { name: string | null; email: string; image: string | null };
   unread: number;
   gmailConnected: boolean;
+  emailVerified: boolean;
   children: React.ReactNode;
 }) {
   const path = usePathname();
@@ -157,8 +159,30 @@ export function AppShell({
       )}
 
       <main className="lg:pl-64">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {!emailVerified && <VerifyBanner email={user.email} />}
+          {children}
+        </div>
       </main>
+    </div>
+  );
+}
+
+function VerifyBanner({ email }: { email: string }) {
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="mb-6 flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm sm:flex-row sm:items-center">
+      <span className="flex-1">Confirm <b>{email}</b> to launch campaigns. Check your inbox for the link.</span>
+      <button
+        className="font-medium text-amber-700 hover:underline disabled:opacity-60 dark:text-amber-300"
+        disabled={sent}
+        onClick={async () => {
+          await api("/api/auth/resend-verification", { method: "POST" });
+          setSent(true);
+        }}
+      >
+        {sent ? "Sent ✓" : "Resend email"}
+      </button>
     </div>
   );
 }
