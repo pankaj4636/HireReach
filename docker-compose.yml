@@ -1,0 +1,27 @@
+# Local/production-like stack: Postgres + web app + background worker.
+# Usage: cp .env.example .env  (fill it in)  &&  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hirereach
+      POSTGRES_PASSWORD: hirereach
+      POSTGRES_DB: hirereach
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://hirereach:hirereach@db:5432/hirereach
+    ports: ["3000:3000"]
+    depends_on: [db]
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://hirereach:hirereach@db:5432/hirereach
+    command: ["npm", "run", "worker"]
+    depends_on: [web]
+volumes:
+  pgdata:
