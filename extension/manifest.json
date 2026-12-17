@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "HireReach – Save recruiters",
+  "version": "1.0.0",
+  "description": "Save recruiters, companies and pages to HireReach while you browse, and draft a personalised email in one click.",
+  "action": { "default_popup": "popup.html", "default_title": "Save to HireReach", "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" } },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_page": "options.html"
+}

@@ -1,0 +1,23 @@
+:root { color-scheme: light dark; --brand: #2747e0; --line: #e4e7ef; --muted: #5b6477; --bg: #fff; --panel: #f7f8fb; }
+@media (prefers-color-scheme: dark) { :root { --line: #232a3a; --muted: #8f98ad; --bg: #11151f; --panel: #0a0d14; } }
+* { box-sizing: border-box; }
+body { width: 360px; margin: 0; font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); }
+header { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+header #who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.logo { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; background: linear-gradient(135deg, #3b63f6, #7c3aed); font-size: 11px; }
+main, .card { padding: 12px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; background: var(--panel); padding: 3px; border-radius: 8px; }
+.tabs button { flex: 1; background: none; color: inherit; border: 0; padding: 6px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.tabs button.active { background: var(--brand); color: #fff; }
+label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: var(--muted); }
+label.check { display: flex; gap: 6px; align-items: center; color: inherit; font-size: 12px; }
+input:not([type=checkbox]), textarea { display: block; width: 100%; margin-top: 3px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: inherit; background: var(--bg); }
+.row { display: flex; gap: 8px; } .row label { flex: 1; }
+button[type=submit], #goOptions { width: 100%; padding: 8px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .6; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); } .small { font-size: 11px; }
+.status { min-height: 18px; margin: 8px 0 0; font-size: 12px; }
+.status.ok { color: #059669; } .status.err { color: #dc2626; }
+.status a { color: var(--brand); }
+.hint { margin: 6px 0 0; }

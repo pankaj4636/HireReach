@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <span class="logo">✦</span><strong>HireReach</strong>
+    <span id="who" class="muted"></span>
+    <a id="openOptions" href="#" class="muted small">Settings</a>
+  </header>
+
+  <div id="setup" class="hidden card">
+    <p>Connect the extension to your HireReach account.</p>
+    <button id="goOptions">Open settings</button>
+  </div>
+
+  <main id="main" class="hidden">
+    <nav class="tabs">
+      <button data-tab="contact" class="active">Recruiter</button>
+      <button data-tab="company">Company</button>
+      <button data-tab="page">Page</button>
+    </nav>
+
+    <form id="contact" class="tab">
+      <label>Full name *<input name="fullName" required /></label>
+      <label>Designation<input name="title" placeholder="Technical Recruiter" /></label>
+      <label>Email <span class="muted small">(only if shown publicly)</span><input name="email" type="email" /></label>
+      <div class="row">
+        <label>Company<input name="companyName" /></label>
+        <label>Domain<input name="companyDomain" placeholder="acme.com" /></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="2"></textarea></label>
+      <label class="check"><input type="checkbox" name="generateEmail" /> Draft a personalised email</label>
+      <button type="submit">Save recruiter</button>
+    </form>
+
+    <form id="company" class="tab hidden">
+      <label>Company name *<input name="name" required /></label>
+      <label>Domain<input name="domain" /></label>
+      <label>Careers page<input name="careersUrl" /></label>
+      <label>Notes<textarea name="notes" rows="2"></textarea></label>
+      <label class="check"><input type="checkbox" name="watchlist" checked /> Add to watchlist</label>
+      <button type="submit">Save company</button>
+    </form>
+
+    <form id="page" class="tab hidden">
+      <label>Title<input name="title" /></label>
+      <label>Notes<textarea name="notes" rows="3"></textarea></label>
+      <button type="submit">Save page</button>
+    </form>
+
+    <p id="status" class="status"></p>
+    <p class="muted small hint">Tip: select a recruiter's name or email on the page before opening this popup to prefill the form.</p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

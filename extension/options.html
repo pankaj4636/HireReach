@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>HireReach extension settings</title>
+  <link rel="stylesheet" href="popup.css" />
+  <style>body { width: auto; max-width: 480px; margin: 32px auto; padding: 0 16px; }</style>
+</head>
+<body>
+  <h2>HireReach extension</h2>
+  <p class="muted">In HireReach, go to <b>Settings → Chrome extension</b>, create a key and paste it here.</p>
+  <form id="f">
+    <label>HireReach URL<input name="baseUrl" placeholder="https://app.hirereach.example" required /></label>
+    <label>API key<input name="apiKey" placeholder="hr_…" required /></label>
+    <button type="submit">Save & test connection</button>
+  </form>
+  <p id="status" class="status"></p>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
