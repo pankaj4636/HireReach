@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import type { User } from "@prisma/client";
 import { getCurrentUser } from "./auth";
+import { log } from "./log";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
@@ -36,7 +37,7 @@ export function errorResponse(err: unknown) {
   const code = (err as { code?: string })?.code;
   if (code === "P2002") return json({ error: "A record with these details already exists" }, 409);
   if (code === "P2025") return json({ error: "Not found" }, 404);
-  console.error(err);
+  log.error("request.unhandled", { error: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined });
   const message = err instanceof Error ? err.message : "Internal error";
   return json({ error: message }, 500);
 }

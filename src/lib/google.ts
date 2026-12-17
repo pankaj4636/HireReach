@@ -5,6 +5,7 @@ import { db } from "./db";
 import { decrypt, encrypt } from "./crypto";
 import { env } from "./env";
 import { HttpError } from "./api";
+import { log } from "./log";
 
 export const LOGIN_SCOPES = ["openid", "email", "profile"];
 /** Least-privilege Gmail scopes: send mail, create drafts, read threads to detect replies. */
@@ -35,7 +36,7 @@ export async function gmailClientFor(userId: string): Promise<{ gmail: gmail_v1.
     if (t.access_token) data.accessTokenEnc = encrypt(t.access_token);
     if (t.refresh_token) data.refreshTokenEnc = encrypt(t.refresh_token);
     if (t.expiry_date) data.expiresAt = new Date(t.expiry_date);
-    db.gmailAccount.update({ where: { id: account.id }, data }).catch(console.error);
+    db.gmailAccount.update({ where: { id: account.id }, data }).catch((e) => log.error("gmail.token_persist_failed", { error: (e as Error).message }));
   });
   return { gmail: gmailApi({ version: "v1", auth: client }), account };
 }

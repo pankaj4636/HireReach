@@ -9,6 +9,7 @@ import { addressOf, gmailClientFor, header, plainBody, sendGmail, stripQuoted } 
 import { addDoNotContact, duplicateOutreachReason, isDoNotContact, sentInLast24h } from "./compliance";
 import { mailerConfigured } from "../mailer";
 import { addBusinessAwareDays, dayKey, planSlots, type Window } from "./schedule";
+import { log } from "../log";
 
 function windowOf(c: Campaign, user: Pick<User, "timezone">): Window {
   return { start: c.sendWindowStart, end: c.sendWindowEnd, skipWeekends: c.skipWeekends, timezone: user.timezone || "UTC" };
@@ -502,7 +503,7 @@ export async function tick() {
         summary.sent++;
       } catch (e) {
         summary.failed++;
-        console.warn(`[tick] send ${m.id} failed:`, (e as Error).message);
+        log.warn("tick.send_failed", { messageId: m.id, error: (e as Error).message });
       }
     }
 
@@ -517,7 +518,7 @@ export async function tick() {
         summary.synced++;
         summary.replies += r.newReplies;
       } catch (e) {
-        console.warn(`[tick] sync ${a.userId} failed:`, (e as Error).message);
+        log.warn("tick.sync_failed", { userId: a.userId, error: (e as Error).message });
         await db.gmailAccount.update({ where: { id: a.id }, data: { lastError: (e as Error).message.slice(0, 300), lastSyncedAt: new Date() } });
       }
     }
@@ -536,7 +537,7 @@ export async function tick() {
         await createFollowUp(cc.id);
         summary.followUps++;
       } catch (e) {
-        console.warn(`[tick] follow-up ${cc.id} failed:`, (e as Error).message);
+        log.warn("tick.followup_failed", { campaignContactId: cc.id, error: (e as Error).message });
         await db.campaignContact.update({ where: { id: cc.id }, data: { nextFollowUpAt: new Date(Date.now() + 3600_000) } });
       }
     }

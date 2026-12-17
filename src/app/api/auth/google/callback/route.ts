@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { oauthClient } from "@/lib/google";
 import { env } from "@/lib/env";
+import { log } from "@/lib/log";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
     await createSession(user.id);
     return NextResponse.redirect(`${env.appUrl}/dashboard`);
   } catch (e) {
-    console.error(e);
+    log.error("auth.google_callback_failed", { error: (e as Error).message });
     return NextResponse.redirect(`${env.appUrl}/login?error=oauth`);
   }
 }

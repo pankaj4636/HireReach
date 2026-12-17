@@ -6,6 +6,7 @@ import { GMAIL_SCOPES, oauthClient } from "@/lib/google";
 import { encrypt } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { logActivity } from "@/lib/activity";
+import { log } from "@/lib/log";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
     await logActivity(user.id, "gmail.connected", `Connected Gmail ${email}`);
     return NextResponse.redirect(`${env.appUrl}/settings?gmail=connected`);
   } catch (e) {
-    console.error(e);
+    log.error("gmail.callback_failed", { error: (e as Error).message });
     return NextResponse.redirect(`${env.appUrl}/settings?gmail=error`);
   }
 }

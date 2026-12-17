@@ -4,6 +4,7 @@ import { createSession, hashPassword } from "@/lib/auth";
 import { sendVerificationEmail } from "@/lib/tokens";
 import { errorResponse, HttpError, json, parseBody } from "@/lib/api";
 import { clientIp, LIMITS, rateLimit } from "@/lib/ratelimit";
+import { log } from "@/lib/log";
 
 const Body = z.object({
   name: z.string().trim().min(1).max(100),
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) throw new HttpError(409, "An account with this email already exists. Try signing in.");
     const user = await db.user.create({ data: { name, email, passwordHash: await hashPassword(password) } });
-    await sendVerificationEmail(user).catch((e) => console.error("verification email failed", e));
+    await sendVerificationEmail(user).catch((e) => log.error("auth.verification_email_failed", { error: (e as Error).message }));
     await createSession(user.id);
     return json({ ok: true });
   } catch (e) {
