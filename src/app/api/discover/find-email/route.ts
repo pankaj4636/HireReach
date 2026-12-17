@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError, parseBody } from "@/lib/api";
 import { normalizeDomain } from "@/lib/utils";
 import * as hunter from "@/lib/discovery/hunter";
@@ -7,6 +8,7 @@ const Body = z.object({ domain: z.string(), firstName: z.string().min(1), lastNa
 
 /** Look up a specific person's published business email via Hunter's Email Finder (with sources + score). */
 export const POST = authed(async ({ req, user }) => {
+  await limitUser(user.id, "discovery");
   const b = await parseBody(req, Body);
   const key = hunter.hunterKeyFor(user);
   if (!key) throw new HttpError(400, "Add a Hunter.io API key in Settings to look up emails.");

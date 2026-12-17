@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError, parseBody } from "@/lib/api";
 import { env } from "@/lib/env";
 import { discoverCompanies } from "@/lib/ai/research";
@@ -15,6 +16,7 @@ const Body = z.object({
 });
 
 export const POST = authed(async ({ req, user }) => {
+  await limitUser(user.id, "aiResearch");
   const q = await parseBody(req, Body);
   const saved = new Set((await db.company.findMany({ where: { userId: user.id }, select: { domain: true } })).map((c) => c.domain));
 

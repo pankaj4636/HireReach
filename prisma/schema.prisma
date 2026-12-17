@@ -441,3 +441,13 @@ model Lease {
   key   String   @id
   until DateTime
 }
+
+/// Fixed-window rate-limit counters (auth brute-force protection, AI cost control).
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}

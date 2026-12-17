@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, notFound } from "@/lib/api";
 import { suggestReply } from "@/lib/ai/inbox";
 
 export const maxDuration = 120;
 
 export const POST = authed<{ id: string }>(async ({ req, user, params }) => {
+  await limitUser(user.id, "aiWrite");
   const { instruction } = (await req.json().catch(() => ({}))) as { instruction?: string };
   const t = await db.emailThread.findFirst({
     where: { id: params.id, userId: user.id },

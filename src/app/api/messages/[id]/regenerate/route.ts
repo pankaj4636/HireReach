@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError, notFound } from "@/lib/api";
 import { generateForCampaignContact } from "@/lib/outreach/engine";
 import { composeForContact } from "@/lib/outreach/compose";
@@ -6,6 +7,7 @@ import { composeForContact } from "@/lib/outreach/compose";
 export const maxDuration = 120;
 
 export const POST = authed<{ id: string }>(async ({ req, user, params }) => {
+  await limitUser(user.id, "aiWrite");
   const m = await db.emailMessage.findFirst({ where: { id: params.id, userId: user.id } });
   if (!m) notFound("Message");
   if (!["DRAFT", "PENDING_APPROVAL", "APPROVED", "FAILED"].includes(m.status)) throw new HttpError(400, "Only unsent emails can be regenerated");

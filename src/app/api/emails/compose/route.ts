@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError, parseBody } from "@/lib/api";
 import { composeForContact } from "@/lib/outreach/compose";
 import { isDoNotContact } from "@/lib/outreach/compliance";
@@ -20,6 +21,7 @@ const Body = z.object({
 
 /** One-off email for a single contact (outside a campaign). AI-generated or manual; saved for review. */
 export const POST = authed(async ({ req, user }) => {
+  await limitUser(user.id, "aiWrite");
   const b = await parseBody(req, Body);
   if (b.subject !== undefined || b.bodyText !== undefined) {
     const contact = await db.contact.findFirst({ where: { id: b.contactId, userId: user.id } });

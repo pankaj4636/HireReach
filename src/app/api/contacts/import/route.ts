@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError } from "@/lib/api";
 import { ContactInput, saveContact } from "@/lib/contacts";
 import { logActivity } from "@/lib/activity";
@@ -19,6 +20,7 @@ const MAP: Record<string, keyof ContactInput | "first" | "last" | "website"> = {
 };
 
 export const POST = authed(async ({ req, user }) => {
+  await limitUser(user.id, "import");
   const form = await req.formData();
   const file = form.get("file");
   const text = file instanceof File ? await file.text() : String(form.get("csv") ?? "");

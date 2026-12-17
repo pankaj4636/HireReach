@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, HttpError, parseBody } from "@/lib/api";
 import { normalizeDomain } from "@/lib/utils";
 import * as hunter from "@/lib/discovery/hunter";
@@ -37,6 +38,7 @@ export interface DiscoveredContact {
  * public pages. Nothing is guessed: every row carries the place it was found.
  */
 export const POST = authed(async ({ req, user }) => {
+  await limitUser(user.id, "discovery");
   const body = await parseBody(req, Body);
   const domain = normalizeDomain(body.domain);
   if (!domain) throw new HttpError(400, "Enter a valid company domain, like acme.com");

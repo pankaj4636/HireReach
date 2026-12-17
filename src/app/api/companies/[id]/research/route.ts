@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { limitUser } from "@/lib/ratelimit";
 import { authed, notFound } from "@/lib/api";
 import { researchCompany } from "@/lib/ai/research";
 import { crawlCompanySite } from "@/lib/discovery/website";
@@ -8,6 +9,7 @@ import { logActivity } from "@/lib/activity";
 export const maxDuration = 300;
 
 export const POST = authed<{ id: string }>(async ({ user, params }) => {
+  await limitUser(user.id, "aiResearch");
   const c = await db.company.findFirst({ where: { id: params.id, userId: user.id } });
   if (!c) notFound("Company");
   const profile = await db.candidateProfile.findUnique({ where: { userId: user.id } });
