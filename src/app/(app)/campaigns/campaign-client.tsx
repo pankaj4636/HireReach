@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CheckCheck, Pause, Play, Plus, Rocket, Settings2, Sparkles, Trash2, XCircle } from "lucide-react";
 import { Button, Card, CardHeader, Checkbox, EmptyState, Field, Input, Modal, Select, Switch, Table, Td, Textarea, Th } from "@/components/ui";
@@ -106,8 +106,10 @@ export interface CCRow {
   messages: EditableMessage[];
 }
 
+export interface JobView { id: string; status: string; total: number; done: number; failed: number; lastError: string | null }
+
 export function CampaignDetail({
-  campaign, rows, resumes, availableContacts, gmailConnected, aiEnabled,
+  campaign, rows, resumes, availableContacts, gmailConnected, aiEnabled, activeJob,
 }: {
   campaign: { id: string; status: string } & CampaignSettings;
   rows: CCRow[];
@@ -115,6 +117,7 @@ export function CampaignDetail({
   availableContacts: { id: string; fullName: string; company: string | null; email: string | null }[];
   gmailConnected: boolean;
   aiEnabled: boolean;
+  activeJob: JobView | null;
 }) {
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -122,7 +125,6 @@ export function CampaignDetail({
   const [launchOpen, setLaunchOpen] = useState(false);
   const [settings, setSettings] = useState<CampaignSettings>(campaign);
   const [busy, setBusy] = useState<string | null>(null);
-  const [progress, setProgress] = useState<string | null>(null);
   const [filter, setFilter] = useState<"review" | "all">("review");
 
   const pending = rows.flatMap((r) => r.messages.filter((m) => m.status === "PENDING_APPROVAL"));
@@ -134,27 +136,57 @@ export function CampaignDetail({
     [rows, filter],
   );
 
+  const [job, setJob] = useState<JobView | null>(activeJob);
+  const lastSeen = useRef(activeJob ? activeJob.done + activeJob.failed : 0);
+  const jobRunning = job !== null && ["QUEUED", "RUNNING"].includes(job.status);
+
+  // Poll the background job; refresh the draft list as new emails land.
+  const poll = useCallback(async (id: string) => {
+    const { job: j } = await api<{ job: JobView }>(`/api/jobs/${id}`);
+    setJob(j);
+    const seen = j.done + j.failed;
+    if (seen !== lastSeen.current) {
+      lastSeen.current = seen;
+      router.refresh();
+    }
+    if (!["QUEUED", "RUNNING"].includes(j.status)) {
+      if (j.status === "DONE") toast.success(`${j.done} drafts ready for review${j.failed ? ` · ${j.failed} failed` : ""}`);
+      if (j.status === "FAILED") toast.error(`Generation stopped: ${j.lastError ?? "unknown error"}`);
+      if (j.failed && j.lastError && j.status === "DONE") toast.error(`Last error: ${j.lastError}`);
+      setJob(null);
+      router.refresh();
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (!jobRunning || !job) return;
+    const t = setInterval(() => poll(job.id).catch(() => undefined), 2500);
+    return () => clearInterval(t);
+  }, [jobRunning, job, poll]);
+
   async function generate() {
     setBusy("gen");
     try {
-      let remaining = toGenerate;
-      let done = 0;
-      while (remaining > 0) {
-        setProgress(`Writing personalised emails… ${done}/${toGenerate}`);
-        const r = await api<{ generated: number; failed: { error: string }[]; remaining: number }>(`/api/campaigns/${campaign.id}/generate`, { body: {} });
-        done += r.generated;
-        if (r.failed.length) toast.error(`${r.failed.length} failed: ${r.failed[0].error}`);
-        if (r.generated === 0) break;
-        remaining = r.remaining;
-        router.refresh();
-      }
-      toast.success(`${done} drafts ready for review`);
+      const r = await api<{ job: JobView }>(`/api/campaigns/${campaign.id}/generate`, { body: { background: true } });
+      lastSeen.current = r.job.done + r.job.failed;
+      setJob(r.job);
+      toast.success("Writing emails in the background. You can leave this page.");
     } finally {
       setBusy(null);
-      setProgress(null);
-      router.refresh();
     }
   }
+
+  async function stopJob() {
+    if (!job) return;
+    await api(`/api/jobs/${job.id}/cancel`, { body: {} });
+    setJob(null);
+    toast.success("Stopped. Drafts written so far are kept.");
+    router.refresh();
+  }
+
+  const progress = jobRunning && job
+    ? `Writing personalised emails in the background… ${job.done + job.failed}/${job.total}${job.failed ? ` (${job.failed} failed)` : ""}`
+    : null;
 
   async function status(s: string) {
     setBusy(s);
@@ -209,13 +241,14 @@ export function CampaignDetail({
         ))}
       </div>
 
-      {!ended && (toGenerate > 0 || pending.length > 0) && (
+      {!ended && (toGenerate > 0 || pending.length > 0 || jobRunning) && (
         <Card className="mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
           <Sparkles className="h-5 w-5 text-brand-500" />
           <div className="flex-1 text-sm">
             {progress ?? (toGenerate > 0 ? `${toGenerate} contacts are waiting for a personalised email.` : `${pending.length} emails are waiting for your review.`)}
           </div>
-          {toGenerate > 0 && <Button loading={busy === "gen"} disabled={!aiEnabled} onClick={generate}><Sparkles className="h-4 w-4" /> Generate {toGenerate} emails</Button>}
+          {jobRunning && <Button variant="outline" onClick={stopJob}><XCircle className="h-4 w-4" /> Stop</Button>}
+          {!jobRunning && toGenerate > 0 && <Button loading={busy === "gen"} disabled={!aiEnabled} onClick={generate}><Sparkles className="h-4 w-4" /> Generate {toGenerate} emails</Button>}
           {pending.length > 0 && (
             <Button variant="outline" loading={busy === "approve"} onClick={async () => {
               const warn = pending.filter((m) => m.groundingWarnings.length).length;
