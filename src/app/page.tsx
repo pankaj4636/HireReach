@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { LegalFooter } from "@/components/legal-footer";
 import { redirect } from "next/navigation";
-import { ArrowRight, Building2, CheckCircle2, FileText, Inbox, Mail, Search, ShieldCheck, Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, FileText, Inbox, Search, ShieldCheck, Sparkles, Timer } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Logo, ThemeToggle } from "@/components/shell";
 
@@ -105,12 +106,7 @@ export default async function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl items-center justify-between px-6 py-8 text-xs text-muted">
-        <span>© {new Date().getFullYear()} HireReach</span>
-        <span className="flex items-center gap-1">
-          <Mail className="h-3.5 w-3.5" /> Sends only through your own Gmail account
-        </span>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

@@ -117,6 +117,10 @@ export function AppShell({
           <LogOut className="h-4 w-4" />
         </button>
       </div>
+      <div className="mt-1 flex gap-3 px-2 text-[11px] text-muted">
+        <Link href="/privacy" className="hover:text-fg">Privacy</Link>
+        <Link href="/terms" className="hover:text-fg">Terms</Link>
+      </div>
     </div>
   );
 

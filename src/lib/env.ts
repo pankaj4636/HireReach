@@ -30,6 +30,14 @@ export const env = {
   get cronSecret() {
     return process.env.CRON_SECRET ?? "";
   },
+  /** Contact address shown on the privacy policy and terms pages. */
+  get supportEmail() {
+    return process.env.SUPPORT_EMAIL ?? "";
+  },
+  /** Legal entity / operator name shown on the legal pages. */
+  get operatorName() {
+    return process.env.OPERATOR_NAME ?? "the HireReach operator";
+  },
   get googleConfigured() {
     return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   },

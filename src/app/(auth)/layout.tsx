@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo, ThemeToggle } from "@/components/shell";
+import { LegalFooter } from "@/components/legal-footer";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +12,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
         <ThemeToggle />
       </header>
-      <main className="relative flex flex-1 items-center justify-center px-4 pb-16">{children}</main>
+      <main className="relative flex flex-1 items-center justify-center px-4 pb-8">{children}</main>
+      <LegalFooter className="relative" />
     </div>
   );
 }

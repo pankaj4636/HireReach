@@ -93,6 +93,12 @@ export function AuthForm({ mode, googleEnabled }: { mode: "login" | "signup"; go
           </>
         )}
       </p>
+      {mode === "signup" && (
+        <p className="mt-4 text-center text-xs text-muted">
+          By creating an account you agree to our <Link href="/terms" className="underline hover:text-fg">Terms</Link> and{" "}
+          <Link href="/privacy" className="underline hover:text-fg">Privacy Policy</Link>.
+        </p>
+      )}
     </Card>
   );
 }
