@@ -54,14 +54,16 @@ Status key: ✅ built in this codebase · 🔜 next · 🗺️ later
 
 ---
 
-## Stage 8: Launch hardening 🔜
-- **Google verification**: privacy policy, terms, domain verification, OAuth app verification, CASA security assessment for restricted Gmail scopes. Until then, run in *Testing* mode (≤100 test users).
-- Rate limiting on auth and AI endpoints (e.g. Upstash or Postgres token bucket), per-user monthly AI quota.
-- Email verification + password reset for email/password accounts (transactional email provider).
-- Observability: structured logs, Sentry, worker heartbeat alerting.
-- Background generation for very large campaigns (move from request-loop to worker jobs with progress).
-- E2E tests (Playwright) for signup → campaign → send against a Gmail test account; contract tests for Hunter/Gmail with recorded fixtures.
-- Store resumes in object storage (S3/R2) instead of Postgres once volume grows.
+## Stage 8: Launch hardening ✅ (code) · ⏳ (Google verification)
+- ✅ Rate limiting on auth, AI and discovery endpoints (Postgres fixed windows, works across instances).
+- ✅ Email verification + password reset (SMTP via nodemailer; single-use hashed tokens; reset revokes all sessions; launching campaigns requires a verified email when SMTP is configured).
+- ✅ Background generation for large campaigns: Postgres job queue with `SKIP LOCKED` claims, progress polling, resume after restarts, cancel.
+- ✅ Observability: structured JSON logs, worker/cron heartbeat, `/api/health` (strict mode for uptime monitors).
+- ✅ Privacy policy (with Google API Limited Use disclosure) and terms, linked from footer, sign-up and the app.
+- ✅ Resume storage abstraction: Postgres by default, S3 / Cloudflare R2 / MinIO with `STORAGE_DRIVER=s3`.
+- ✅ CI: GitHub Actions running migrations, typecheck, lint, unit + database integration tests and a production build.
+- ⏳ **Google verification** (operator task): domain verification, OAuth app verification and the CASA security assessment for restricted Gmail scopes. Until then, run in *Testing* mode (≤100 test users).
+- Later: per-user monthly AI quota, Sentry, Playwright E2E against a Gmail test account, recorded-fixture contract tests for Hunter/Gmail.
 
 ## Stage 9: Product depth 🗺️
 - Gmail push notifications (Pub/Sub `watch`) for instant reply detection instead of polling.
